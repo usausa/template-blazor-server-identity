@@ -29,9 +29,6 @@ public sealed partial class FilesPage
     [Inject]
     public required IDialogService DialogService { get; set; }
 
-    [Inject]
-    public required ISnackbar Snackbar { get; set; }
-
     //--------------------------------------------------------------------------------
     // Initialize
     //--------------------------------------------------------------------------------
@@ -63,50 +60,57 @@ public sealed partial class FilesPage
     // Action
     //--------------------------------------------------------------------------------
 
-    private async Task LoadAsync()
-    {
-        entries = await Storage.ListAsync(string.Empty);
-    }
-
-    private async Task UploadAsync(IBrowserFile? file)
-    {
-        if (file is null)
+    private Task LoadAsync() =>
+        LoadAsync(async () =>
         {
-            return;
-        }
+            entries = await Storage.ListAsync(string.Empty, CancellationToken);
+        });
 
-        uploading = true;
-        progress = 0;
-        try
+    private Task UploadAsync(IBrowserFile? file) =>
+        RunAsync(async () =>
         {
-            var fileName = Path.GetFileName(file.Name);
-            await using var browser = file.OpenReadStream(MaxFileSize);
-            await using var progressStream = new ReadProgressStream(browser, file.Size, OnProgress);
-            await Storage.WriteAsync(fileName, progressStream);
+            if (file is null)
+            {
+                return;
+            }
 
-            Snackbar.AddSuccess($"{fileName} をアップロードしました。");
-        }
-        catch (IOException)
+            uploading = true;
+            progress = 0;
+            try
+            {
+                var fileName = Path.GetFileName(file.Name);
+                await using var browser = file.OpenReadStream(MaxFileSize);
+                await using var progressStream = new ReadProgressStream(browser, file.Size, OnProgress);
+                await Storage.WriteAsync(fileName, progressStream);
+
+                Snackbar.AddSuccess($"{fileName} をアップロードしました。");
+            }
+            catch (IOException)
+            {
+                Snackbar.AddError("アップロードに失敗しました。");
+            }
+            finally
+            {
+                uploading = false;
+            }
+
+            await LoadAsync();
+        });
+
+    private Task DeleteAsync(string entry) =>
+        RunAsync(async () =>
         {
-            Snackbar.AddError("アップロードに失敗しました。");
-        }
-        finally
-        {
-            uploading = false;
-        }
+            if (!await DialogService.ShowConfirm("ファイル削除", $"{entry} を削除してよろしいですか？"))
+            {
+                return;
+            }
 
-        await LoadAsync();
-    }
-
-    private async Task DeleteAsync(string entry)
-    {
-        if (!await DialogService.ShowConfirm("ファイル削除", $"{entry} を削除してよろしいですか？"))
-        {
-            return;
-        }
-
-        await Storage.DeleteAsync(entry);
-        Snackbar.AddSuccess("削除しました。");
-        await LoadAsync();
-    }
+            await WriteAsync(
+                async () =>
+                {
+                    await Storage.DeleteAsync(entry);
+                    Snackbar.AddSuccess("削除しました。");
+                },
+                LoadAsync);
+        });
 }

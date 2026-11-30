@@ -5,10 +5,12 @@
 
 <MudText Typo="Typo.h4" Class="mb-4">Files</MudText>
 
+<ErrorBanner Message="@ErrorMessage" OnClear="() => ErrorMessage = null" />
+
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
     <MudFileUpload T="IBrowserFile" FilesChanged="UploadAsync" Accept="*">
         <CustomContent>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="@context.OpenFilePickerAsync">アップロード</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" Disabled="IsBusy" OnClick="@context.OpenFilePickerAsync">アップロード</MudButton>
         </CustomContent>
     </MudFileUpload>
 </MudStack>
@@ -32,7 +34,7 @@
                     <td>
                         <MudIconButton Icon="@Icons.Material.Filled.Download" Size="Size.Small" Href="@MakeDownloadUrl(entry)" />
                         <AuthorizeView Roles="@Roles.Administrator" Context="auth">
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteAsync(entry)" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" Disabled="IsBusy" OnClick="() => DeleteAsync(entry)" />
                         </AuthorizeView>
                     </td>
                 </tr>
