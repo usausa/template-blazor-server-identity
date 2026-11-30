@@ -5,8 +5,6 @@
 
 <MudText Typo="Typo.h4" Class="mb-4">Files</MudText>
 
-<ErrorBanner Message="@ErrorMessage" OnClear="() => ErrorMessage = null" />
-
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
     <MudFileUpload T="IBrowserFile" FilesChanged="UploadAsync" Accept="*">
         <CustomContent>
