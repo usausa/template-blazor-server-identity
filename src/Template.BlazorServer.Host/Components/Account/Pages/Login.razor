@@ -78,7 +78,7 @@
 
         editContext = new EditContext(Input);
 
-        // 途中状態の外部Cookieを破棄してからログインを開始する
+        // Discard external cookie
         return HttpMethods.IsGet(HttpContext.Request.Method)
             ? HttpContext.SignOutAsync(IdentityConstants.ExternalScheme)
             : Task.CompletedTask;
@@ -95,7 +95,7 @@
         SignInResult result;
         if (!String.IsNullOrEmpty(Input.Passkey?.CredentialJson))
         {
-            // パスキーログイン時はフォームバリデーションを行わない
+            // Passkey
             result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
         }
         else
@@ -105,7 +105,7 @@
                 return;
             }
 
-            // ログイン失敗をロックアウトに数える場合はlockoutOnFailure: trueにする
+            // Password
             result = await SignInManager.PasswordSignInAsync(Input.Name, Input.Password, Input.RememberMe, lockoutOnFailure: false);
         }
 

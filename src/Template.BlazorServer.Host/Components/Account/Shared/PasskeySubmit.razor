@@ -1,7 +1,5 @@
 @using Template.BlazorServer.Host.Application.Identity
 
-@* パスキー操作を行うフォーム連携ボタン(.NET 11 Blazor Identityテンプレート由来)。
-   実処理は同名の.razor.js(カスタム要素passkey-submit)が担う *@
 <button type="submit" name="__passkeySubmit" @attributes="AdditionalAttributes" formnovalidate>@ChildContent</button>
 <passkey-submit
     operation="@Operation"

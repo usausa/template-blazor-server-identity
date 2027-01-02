@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Identity;
 
 using Template.BlazorServer.Host.Application.Identity;
 
-// Identityの静的SSRページ(Components/Account)が使う補助エンドポイント
 public static class AccountEndpoints
 {
     //--------------------------------------------------------------------------------
@@ -53,7 +52,6 @@ public static class AccountEndpoints
         return TypedResults.LocalRedirect("~/Account/Login");
     }
 
-    // パスキー登録用オプション(WebAuthn creation options)を発行する
     [RequireAntiforgeryToken]
     private static async ValueTask<IResult> HandlePasskeyCreationOptionsAsync(
         HttpContext context,
@@ -83,7 +81,6 @@ public static class AccountEndpoints
         return TypedResults.Content(optionsJson, contentType: "application/json");
     }
 
-    // パスキーログイン用オプション(WebAuthn request options)を発行する
     [RequireAntiforgeryToken]
     private static async ValueTask<IResult> HandlePasskeyRequestOptionsAsync(
         HttpContext context,

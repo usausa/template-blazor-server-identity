@@ -2,7 +2,6 @@ namespace Template.BlazorServer.Host.Application.Identity;
 
 using Microsoft.AspNetCore.Identity;
 
-// パスキーのAAGUIDと認証器の名前の対応(.NET 11 Blazor Identityテンプレート由来)
 public static class PasskeyAuthenticators
 {
     private static readonly Dictionary<Guid, string> KnownAuthenticators = new()

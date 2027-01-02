@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Identity;
 
-// 接続中サーキットのセキュリティスタンプを定期的に再検証するAuthenticationStateProvider
-// (パスワード変更・ロール変更等を接続中セッションへ反映する)
 public sealed class IdentityRevalidatingAuthenticationStateProvider : RevalidatingServerAuthenticationStateProvider
 {
     private readonly IServiceScopeFactory scopeFactory;
@@ -27,7 +25,6 @@ public sealed class IdentityRevalidatingAuthenticationStateProvider : Revalidati
     protected override async Task<bool> ValidateAuthenticationStateAsync(
         AuthenticationState authenticationState, CancellationToken cancellationToken)
     {
-        // 最新の状態を読むため新しいスコープからUserManagerを取得する
         await using var scope = scopeFactory.CreateAsyncScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         return await ValidateSecurityStampAsync(userManager, authenticationState.User);

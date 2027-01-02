@@ -276,7 +276,7 @@ public static class ApplicationExtensions
         var setting = builder.Configuration.GetSection("Auth").Get<AuthSetting>()!;
         var isDevelopment = builder.Environment.IsDevelopment();
 
-        // ASP.NET Core Identity(Cookie認証)
+        // ASP.NET Core Identity
         builder.Services
             .AddAuthentication(static options =>
             {
@@ -285,7 +285,7 @@ public static class ApplicationExtensions
             })
             .AddIdentityCookies();
 
-        // Identityストア(専用のDbContext+SQLite。業務データはSmart.Data.Accessorと併存)
+        // Identity store
         builder.Services.AddDbContext<IdentityContext>((provider, options) =>
         {
             var configuration = provider.GetRequiredService<IConfiguration>();
@@ -296,9 +296,8 @@ public static class ApplicationExtensions
             .AddIdentityCore<ApplicationUser>(static options =>
             {
                 options.SignIn.RequireConfirmedAccount = false;
-                // パスキー(WebAuthn)対応スキーマ
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
-                // 開発用初期パスワード(admin)を許容する緩和設定。運用時はポリシーに合わせて強化する
+                // Relaxed for development
                 options.Password.RequiredLength = 4;
                 options.Password.RequireDigit = false;
                 options.Password.RequireLowercase = false;
@@ -311,7 +310,7 @@ public static class ApplicationExtensions
             .AddSignInManager()
             .AddDefaultTokenProviders();
 
-        // ApplicationCookieの安全既定(ベースの自前Cookie認証と同等)
+        // Application cookie
         builder.Services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/Account/Login";
@@ -354,7 +353,7 @@ public static class ApplicationExtensions
             };
         });
 
-        // Identityの静的SSRページ用コンポーネント
+        // Identity pages
         builder.Services.AddScoped<IdentityRedirectManager>();
         builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
@@ -760,7 +759,7 @@ public static class ApplicationExtensions
         // Prepare database (schema from the SQL file)
         await app.Services.GetRequiredService<DatabaseService>().InitializeAsync(SchemaPath, CancellationToken.None);
 
-        // Prepare identity store (EF Core Migrationで作成・更新。既存DBのモデル変更も反映される)
+        // Prepare identity store
         using var scope = app.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<IdentityContext>().Database.MigrateAsync();
 
@@ -795,7 +794,6 @@ public static class ApplicationExtensions
     // Profiler
     //--------------------------------------------------------------------------------
 
-    // SQLトレースをログ/テレメトリそれぞれの設定で有効化する
     private static IProfileListener? CreateProfileListener(IServiceProvider provider, ProfilerSetting setting)
     {
         var listeners = new List<IProfileListener>();

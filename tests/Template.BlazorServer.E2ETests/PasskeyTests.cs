@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 
 using Microsoft.Playwright;
 
-// CDPのWebAuthn仮想認証器を使ってパスキーの登録〜ログインを検証する
 public sealed class PasskeyTests : E2ETestBase
 {
     private async Task EnableVirtualAuthenticatorAsync()
@@ -33,19 +32,19 @@ public sealed class PasskeyTests : E2ETestBase
         factory.UseKestrel(0);
         factory.StartServer();
 
-        // WebAuthnのRP IDにIPアドレスは使えないため、127.0.0.1ではなくlocalhostでアクセスする
+        // Use localhost for RP ID
         var address = factory.ServerAddress.Replace("127.0.0.1", "localhost", StringComparison.Ordinal);
 
         await EnableVirtualAuthenticatorAsync();
 
-        // パスワードでログイン
+        // Login
         await Page.GotoAsync(address + "/Account/Login");
         await Page.FillAsync("#name", "admin");
         await Page.FillAsync("#password", "admin");
         await Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "ログイン", Exact = true }).ClickAsync();
         await Expect(Page.GetByText("Template.BlazorServer")).ToBeVisibleAsync();
 
-        // パスキーを登録(仮想認証器が自動応答)して名前を付ける
+        // Register passkey
         await Page.GotoAsync(address + "/Account/Manage/Passkeys");
         await Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "パスキーを追加" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex(".*Account/Manage/RenamePasskey.*"));
@@ -53,11 +52,11 @@ public sealed class PasskeyTests : E2ETestBase
         await Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "保存" }).ClickAsync();
         await Expect(Page.GetByText("E2E Passkey")).ToBeVisibleAsync();
 
-        // ログアウトしてログイン画面へ戻る
+        // Logout
         await Page.Locator("form[action='Account/Logout'] button").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex(".*Account/Login.*"));
 
-        // Then (仮想認証器では条件付きUI(自動フィル)によりパスキーログインが自動実行される)
+        // Then
         await Expect(Page.GetByText("Template.BlazorServer")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
     }
 }

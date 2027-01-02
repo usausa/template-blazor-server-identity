@@ -3,7 +3,6 @@ namespace Template.BlazorServer.Host.Application.Identity;
 #pragma warning disable CA1054
 using Microsoft.AspNetCore.Components;
 
-// Identityの静的SSRページ用リダイレクトヘルパー(.NET 11 Blazor Identityテンプレート由来)
 public sealed class IdentityRedirectManager
 {
     public const string StatusMessageKey = "Identity.StatusMessage";
@@ -21,7 +20,7 @@ public sealed class IdentityRedirectManager
     {
         uri ??= string.Empty;
 
-        // オープンリダイレクト防止
+        // Prevent open redirects
         if (!Uri.IsWellFormedUriString(uri, UriKind.Relative))
         {
             uri = navigationManager.ToBaseRelativePath(uri);

@@ -1,5 +1,4 @@
 -- SQLite
--- 認証系のテーブルはASP.NET Core Identity(identity.db、EF Coreが管理)へ移行済み
 CREATE TABLE IF NOT EXISTS Data (
     Id         INTEGER  NOT NULL,
     Name       TEXT     NOT NULL,
